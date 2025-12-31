@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Giải Cầu lông</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .phase-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 30px 0 20px 0;
+            font-size: 1.5em;
+            text-align: center;
+        }
+        
+        .groups-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .group {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .group h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .team {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-weight: 500;
+        }
+        
+        .match {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+        
+        .match-teams {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .vs {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .score-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .score-input input {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+        
+        .score-input button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .score-input button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .standings {
+            margin-top: 20px;
+        }
+        
+        .standings table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .standings th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .standings td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .standings tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .winner {
+            background: #ffd700 !important;
+            font-weight: bold;
+        }
+        
+        .champion {
+            text-align: center;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(255,215,0,0.3);
+        }
+        
+        .champion h2 {
+            font-size: 2.5em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .champion p {
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .trophy {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏸 Giải Cầu lông - Hệ thống Vòng tròn</h1>
+        
+        <!-- Vòng bảng -->
+        <div class="phase-title">⚔️ VÒNG BẢNG - Đấu vòng tròn tính điểm</div>
+        <div class="groups-container" id="groupStage"></div>
+        
+        <!-- Bảng xếp hạng các bảng -->
+        <div id="groupStandings"></div>
+        
+        <!-- Vòng chung kết -->
+        <div id="finalStage" class="hidden">
+            <div class="phase-title">🏆 VÒNG CHUNG KẾT - Các đội nhất bảng</div>
+            <div class="groups-container" id="finalMatches"></div>
+            <div id="finalStandings"></div>
+        </div>
+        
+        <!-- Người chiến thắng -->
+        <div id="championSection" class="hidden"></div>
+    </div>
+
+    <script>
+        // Dữ liệu ban đầu
+        const groups = [
+            {
+                name: "Group 1",
+                teams: ["Huynh - Bu", "Trang - Hoàng", "Linh - Quân"]
+            },
+            {
+                name: "Group 2",
+                teams: ["Thành - Bích", "Trung - Phương"]
+            },
+            {
+                name: "Group 3",
+                teams: ["Hiếu - Nhung", "Chuyên - Chip"]
+            }
+        ];
+
+        let groupMatches = [];
+        let finalMatches = [];
+        let groupWinners = [];
+
+        // Khởi tạo vòng bảng
+        function initializeGroupStage() {
+            const container = document.getElementById('groupStage');
+            const standingsContainer = document.getElementById('groupStandings');
+            
+            groups.forEach((group, groupIndex) => {
+                // Tạo các trận đấu cho mỗi bảng
+                const matches = [];
+                for (let i = 0; i < group.teams.length; i++) {
+                    for (let j = i + 1; j < group.teams.length; j++) {
+                        matches.push({
+                            team1: group.teams[i],
+                            team2: group.teams[j],
+                            score1: null,
+                            score2: null
+                        });
+                    }
+                }
+                groupMatches.push(matches);
+                
+                // Hiển thị bảng
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'group';
+                groupDiv.innerHTML = `
+                    <h3>${group.name}</h3>
+                    ${group.teams.map(team => `<div class="team">${team}</div>`).join('')}
+                    <div style="margin-top: 20px;">
+                        ${matches.map((match, matchIndex) => `
+                            <div class="match">
+                                <div class="match-teams">
+                                    <span>${match.team1}</span>
+                                    <span class="vs">VS</span>
+                                    <span>${match.team2}</span>
+                                </div>
+                                <div class="score-input">
+                                    <input type="number" id="g${groupIndex}_m${matchIndex}_s1" min="0" placeholder="0">
+                                    <span>-</span>
+                                    <input type="number" id="g${groupIndex}_m${matchIndex}_s2" min="0" placeholder="0">
+                                    <button onclick="updateScore(${groupIndex}, ${matchIndex})">Cập nhật</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(groupDiv);
+                
+                // Tạo bảng xếp hạng
+                const standingsDiv = document.createElement('div');
+                standingsDiv.className = 'group standings';
+                standingsDiv.innerHTML = `
+                    <h3>Bảng xếp hạng ${group.name}</h3>
+                    <table id="standings_${groupIndex}">
+                        <thead>
+                            <tr>
+                                <th>Hạng</th>
+                                <th>Đội</th>
+                                <th>Trận</th>
+                                <th>Thắng</th>
+                                <th>Thua</th>
+                                <th>Điểm số</th>
+                                <th>Điểm</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                `;
+                standingsContainer.appendChild(standingsDiv);
+            });
+        }
+
+        // Cập nhật tỷ số
+        function updateScore(groupIndex, matchIndex) {
+            const score1 = parseInt(document.getElementById(`g${groupIndex}_m${matchIndex}_s1`).value) || 0;
+            const score2 = parseInt(document.getElementById(`g${groupIndex}_m${matchIndex}_s2`).value) || 0;
+            
+            groupMatches[groupIndex][matchIndex].score1 = score1;
+            groupMatches[groupIndex][matchIndex].score2 = score2;
+            
+            updateStandings(groupIndex);
+            checkGroupStageComplete();
+        }
+
+        // Cập nhật bảng xếp hạng
+        function updateStandings(groupIndex) {
+            const group = groups[groupIndex];
+            const matches = groupMatches[groupIndex];
+            
+            // Tính điểm cho mỗi đội
+            const standings = group.teams.map(team => ({
+                team: team,
+                played: 0,
+                won: 0,
+                lost: 0,
+                pointsFor: 0,
+                pointsAgainst: 0,
+                points: 0
+            }));
+            
+            matches.forEach(match => {
+                if (match.score1 !== null && match.score2 !== null) {
+                    const team1Index = standings.findIndex(s => s.team === match.team1);
+                    const team2Index = standings.findIndex(s => s.team === match.team2);
+                    
+                    standings[team1Index].played++;
+                    standings[team2Index].played++;
+                    standings[team1Index].pointsFor += match.score1;
+                    standings[team1Index].pointsAgainst += match.score2;
+                    standings[team2Index].pointsFor += match.score2;
+                    standings[team2Index].pointsAgainst += match.score1;
+                    
+                    if (match.score1 > match.score2) {
+                        standings[team1Index].won++;
+                        standings[team1Index].points += 2;
+                        standings[team2Index].lost++;
+                    } else if (match.score2 > match.score1) {
+                        standings[team2Index].won++;
+                        standings[team2Index].points += 2;
+                        standings[team1Index].lost++;
+                    }
+                }
+            });
+            
+            // Sắp xếp theo điểm, sau đó theo hiệu số
+            standings.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                return (b.pointsFor - b.pointsAgainst) - (a.pointsFor - a.pointsAgainst);
+            });
+            
+            // Hiển thị bảng xếp hạng
+            const tbody = document.querySelector(`#standings_${groupIndex} tbody`);
+            tbody.innerHTML = standings.map((s, index) => `
+                <tr class="${index === 0 ? 'winner' : ''}">
+                    <td>${index + 1}</td>
+                    <td>${s.team}</td>
+                    <td>${s.played}</td>
+                    <td>${s.won}</td>
+                    <td>${s.lost}</td>
+                    <td>${s.pointsFor} - ${s.pointsAgainst}</td>
+                    <td><strong>${s.points}</strong></td>
+                </tr>
+            `).join('');
+            
+            // Lưu đội nhất bảng
+            if (standings[0].played > 0) {
+                groupWinners[groupIndex] = standings[0].team;
+            }
+        }
+
+        // Kiểm tra vòng bảng đã hoàn thành chưa
+        function checkGroupStageComplete() {
+            const allMatchesPlayed = groupMatches.every(matches => 
+                matches.every(match => match.score1 !== null && match.score2 !== null)
+            );
+            
+            if (allMatchesPlayed && groupWinners.length === groups.length) {
+                initializeFinalStage();
+            }
+        }
+
+        // Khởi tạo vòng chung kết
+        function initializeFinalStage() {
+            document.getElementById('finalStage').classList.remove('hidden');
+            
+            const container = document.getElementById('finalMatches');
+            const standingsContainer = document.getElementById('finalStandings');
+            
+            // Tạo các trận đấu chung kết
+            finalMatches = [];
+            for (let i = 0; i < groupWinners.length; i++) {
+                for (let j = i + 1; j < groupWinners.length; j++) {
+                    finalMatches.push({
+                        team1: groupWinners[i],
+                        team2: groupWinners[j],
+                        score1: null,
+                        score2: null
+                    });
+                }
+            }
+            
+            const finalDiv = document.createElement('div');
+            finalDiv.className = 'group';
+            finalDiv.innerHTML = `
+                <h3>Trận chung kết</h3>
+                ${finalMatches.map((match, matchIndex) => `
+                    <div class="match">
+                        <div class="match-teams">
+                            <span>${match.team1}</span>
+                            <span class="vs">VS</span>
+                            <span>${match.team2}</span>
+                        </div>
+                        <div class="score-input">
+                            <input type="number" id="f_m${matchIndex}_s1" min="0" placeholder="0">
+                            <span>-</span>
+                            <input type="number" id="f_m${matchIndex}_s2" min="0" placeholder="0">
+                            <button onclick="updateFinalScore(${matchIndex})">Cập nhật</button>
+                        </div>
+                    </div>
+                `).join('')}
+            `;
+            container.appendChild(finalDiv);
+            
+            // Bảng xếp hạng chung kết
+            const standingsDiv = document.createElement('div');
+            standingsDiv.className = 'group standings';
+            standingsDiv.innerHTML = `
+                <h3>Bảng xếp hạng Chung kết</h3>
+                <table id="final_standings">
+                    <thead>
+                        <tr>
+                            <th>Hạng</th>
+                            <th>Đội</th>
+                            <th>Trận</th>
+                            <th>Thắng</th>
+                            <th>Thua</th>
+                            <th>Điểm số</th>
+                            <th>Điểm</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            `;
+            standingsContainer.appendChild(standingsDiv);
+        }
+
+        // Cập nhật tỷ số chung kết
+        function updateFinalScore(matchIndex) {
+            const score1 = parseInt(document.getElementById(`f_m${matchIndex}_s1`).value) || 0;
+            const score2 = parseInt(document.getElementById(`f_m${matchIndex}_s2`).value) || 0;
+            
+            finalMatches[matchIndex].score1 = score1;
+            finalMatches[matchIndex].score2 = score2;
+            
+            updateFinalStandings();
+        }
+
+        // Cập nhật bảng xếp hạng chung kết
+        function updateFinalStandings() {
+            const standings = groupWinners.map(team => ({
+                team: team,
+                played: 0,
+                won: 0,
+                lost: 0,
+                pointsFor: 0,
+                pointsAgainst: 0,
+                points: 0
+            }));
+            
+            finalMatches.forEach(match => {
+                if (match.score1 !== null && match.score2 !== null) {
+                    const team1Index = standings.findIndex(s => s.team === match.team1);
+                    const team2Index = standings.findIndex(s => s.team === match.team2);
+                    
+                    standings[team1Index].played++;
+                    standings[team2Index].played++;
+                    standings[team1Index].pointsFor += match.score1;
+                    standings[team1Index].pointsAgainst += match.score2;
+                    standings[team2Index].pointsFor += match.score2;
+                    standings[team2Index].pointsAgainst += match.score1;
+                    
+                    if (match.score1 > match.score2) {
+                        standings[team1Index].won++;
+                        standings[team1Index].points += 2;
+                        standings[team2Index].lost++;
+                    } else if (match.score2 > match.score1) {
+                        standings[team2Index].won++;
+                        standings[team2Index].points += 2;
+                        standings[team1Index].lost++;
+                    }
+                }
+            });
+            
+            standings.sort((a, b) => {
+                if (b.points !== a.points) return b.points - a.points;
+                return (b.pointsFor - b.pointsAgainst) - (a.pointsFor - a.pointsAgainst);
+            });
+            
+            const tbody = document.querySelector('#final_standings tbody');
+            tbody.innerHTML = standings.map((s, index) => `
+                <tr class="${index === 0 ? 'winner' : ''}">
+                    <td>${index + 1}</td>
+                    <td>${s.team}</td>
+                    <td>${s.played}</td>
+                    <td>${s.won}</td>
+                    <td>${s.lost}</td>
+                    <td>${s.pointsFor} - ${s.pointsAgainst}</td>
+                    <td><strong>${s.points}</strong></td>
+                </tr>
+            `).join('');
+            
+            // Kiểm tra xem đã có vô địch chưa
+            const allFinalMatchesPlayed = finalMatches.every(match => 
+                match.score1 !== null && match.score2 !== null
+            );
+            
+            if (allFinalMatchesPlayed && standings[0].played > 0) {
+                showChampion(standings[0].team);
+            }
+        }
+
+        // Hiển thị người chiến thắng
+        function showChampion(champion) {
+            const section = document.getElementById('championSection');
+            section.classList.remove('hidden');
+            section.innerHTML = `
+                <div class="champion">
+                    <div class="trophy">🏆</div>
+                    <h2>CHÚC MỪNG NHẤT VƯỢT!</h2>
+                    <p>${champion}</p>
+                </div>
+            `;
+        }
+
+        // Khởi tạo ứng dụng
+        initializeGroupStage();
+    </script>
+</body>
+</html>
